@@ -1,0 +1,342 @@
+[
+  {
+    <!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Filmes Slasher Obscuros</title>
+    <style>
+        :root {
+            --bg-color: #0d0d11;
+            --card-bg: #16161e;
+            --accent: #e63946;
+            --accent-hover: #ff4d5a;
+            --text-light: #f1f1f1;
+            --text-muted: #a0a0b0;
+            --correct: #2a9d8f;
+            --wrong: #e76f51;
+            --border-color: #2a2a3a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            max-width: 650px;
+            width: 100%;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .timer {
+            background-color: #222230;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .question-box {
+            margin-bottom: 25px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #1f1f2e;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px 18px;
+            color: var(--text-light);
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            border-color: var(--accent);
+            background-color: #28283a;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct) !important;
+            border-color: var(--correct) !important;
+            color: #fff;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong) !important;
+            border-color: var(--wrong) !important;
+            color: #fff;
+        }
+
+        .footer-controls {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-screen h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .result-screen p {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+        }
+
+        .restart-btn {
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Quiz Slasher Obscuro</h1>
+            <p class="subtitle">Teste os seus conhecimentos sobre filmes de terror cult pouco conhecidos</p>
+        </header>
+
+        <div id="quiz-screen">
+            <div class="quiz-header">
+                <span id="progress">Pergunta 1 de 5</span>
+                <span class="timer" id="timer">⏱️ 30s</span>
+            </div>
+
+            <div class="question-box">
+                <div class="question-text" id="question-text">A carregar pergunta...</div>
+                <div class="options-grid" id="options-container"></div>
+            </div>
+
+            <div class="footer-controls">
+                <button class="next-btn" id="next-btn" onclick="nextQuestion()">Próxima Pergunta ➔</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="result-screen">
+            <h2>Quiz Concluído!</h2>
+            <p id="score-text">Acertou 0 de 5 perguntas.</p>
+            <button class="restart-btn" onclick="restartQuiz()">Tentar Novamente 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "No slasher cult 'Intruder' (1989), em qual local de trabalho os funcionários são perseguidos e mortos um a um?",
+                options: ["Um supermercado", "Uma biblioteca pública", "Um posto de gasolina", "Uma academia de ginástica"],
+                answer: 0
+            },
+            {
+                question: "Qual é a máscara usada pelo assassino no slasher italiano 'StageFright' ('Deliria', 1987)?",
+                options: ["Cabeça de coruja", "Rosto de palhaço", "Máscara de soldador", "Capuz de coelho"],
+                answer: 0
+            },
+            {
+                question: "Qual filme slasher de 1981 apresenta o vilão 'Cropsey', armado com uma tesoura de jardinagem?",
+                options: ["The Burning (Chamas da Morte)", "My Bloody Valentine", "The Prowler", "Madman"],
+                answer: 0
+            },
+            {
+                question: "Qual é a arma principal usada pelo assassino no filme 'The Slumber Party Massacre' (1982)?",
+                options: ["Uma furadeira elétrica gigantesca", "Um machado de incêndio", "Uma serra elétrica", "Um gancho de açougueiro"],
+                answer: 0
+            },
+            {
+                question: "No slasher espanhol/americano 'Pieces' (1982), o que o assassino está tentando montar com as partes das vítimas?",
+                options: ["Um quebra-cabeça humano", "Uma escultura de cera", "Um manequim para uma vitrine", "Um autômato mecânico"],
+                answer: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 30;
+        let timerInterval;
+
+        const questionEl = document.getElementById("question-text");
+        const optionsEl = document.getElementById("options-container");
+        const progressEl = document.getElementById("progress");
+        const timerEl = document.getElementById("timer");
+        const nextBtn = document.getElementById("next-btn");
+        const quizScreen = document.getElementById("quiz-screen");
+        const resultScreen = document.getElementById("result-screen");
+        const scoreText = document.getElementById("score-text");
+
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            quizScreen.style.display = "block";
+            resultScreen.style.display = "none";
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            timeLeft = 30;
+            timerEl.textContent = `⏱️ ${timeLeft}s`;
+            nextBtn.style.display = "none";
+
+            const q = quizData[currentQuestion];
+            progressEl.textContent = `Pergunta ${currentQuestion + 1} de ${quizData.length}`;
+            questionEl.textContent = q.question;
+            optionsEl.innerHTML = "";
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.textContent = `${String.fromCharCode(65 + idx)}) ${opt}`;
+                btn.onclick = () => selectOption(idx);
+                optionsEl.appendChild(btn);
+            });
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = `⏱️ ${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    autoSelectWrong();
+                }
+            }, 1000);
+        }
+
+        function selectOption(index) {
+            clearInterval(timerInterval);
+            const q = quizData[currentQuestion];
+            const buttons = optionsEl.querySelectorAll(".option-btn");
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (index === q.answer) {
+                buttons[index].classList.add("correct");
+                score++;
+            } else {
+                buttons[index].classList.add("wrong");
+                buttons[q.answer].classList.add("correct");
+            }
+
+            nextBtn.style.display = "block";
+        }
+
+        function autoSelectWrong() {
+            const q = quizData[currentQuestion];
+            const buttons = optionsEl.querySelectorAll(".option-btn");
+            buttons.forEach(btn => btn.disabled = true);
+            buttons[q.answer].classList.add("correct");
+            nextBtn.style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.style.display = "none";
+            resultScreen.style.display = "block";
+            scoreText.textContent = `Conseguiu acertar em ${score} de ${quizData.length} perguntas!`;
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        startQuiz();
+    </script>
+</body>
+</html>
